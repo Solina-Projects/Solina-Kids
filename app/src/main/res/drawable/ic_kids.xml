@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Simple star on transparent background (adaptive-icon foreground) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,14 L66,40 L94,42 L73,60 L80,88 L54,73 L28,88 L35,60 L14,42 L42,40 Z" />
+    <path
+        android:fillColor="#FFC93C"
+        android:pathData="M54,30 L60,44 L74,45 L63,54 L67,68 L54,60 L41,68 L45,54 L34,45 L48,44 Z" />
+</vector>
