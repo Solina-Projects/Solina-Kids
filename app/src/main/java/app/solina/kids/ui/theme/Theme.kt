@@ -46,7 +46,7 @@ private fun fontFamilyFor(font: AppFont, language: AppLanguage): FontFamily = wh
 
 private fun solinaTypography(family: FontFamily, scale: Float, bold: Boolean): Typography {
     val bodyWeight = if (bold) FontWeight.Bold else FontWeight.Normal
-    fun s(base: Float) = (base * scale).sp
+    fun s(base: Int) = (base * scale).sp
     return Typography(
         displayLarge = TextStyle(fontFamily = family, fontSize = s(48), fontWeight = FontWeight.Bold),
         displayMedium = TextStyle(fontFamily = family, fontSize = s(40), fontWeight = FontWeight.Bold),
