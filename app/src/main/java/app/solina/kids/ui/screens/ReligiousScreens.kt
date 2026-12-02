@@ -480,7 +480,7 @@ fun EthicsScreen(
         KidTopBar("💛 ${s.ethics}", onBack)
         if (done) {
             Spacer(Modifier.height(24.dp))
-            MascotBubble(MascotMood.CELEBRATE, "🎉 ${s.finishStory}", true)
+            MascotBubble(MascotMood.HAPPY, "🎉 ${s.finishStory}", true)
             Spacer(Modifier.height(16.dp))
             Text(
                 "${s.score}: $score / ${questions.size}",

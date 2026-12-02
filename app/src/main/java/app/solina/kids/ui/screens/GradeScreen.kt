@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import app.solina.kids.data.AppLanguage
 import app.solina.kids.data.AppStrings
+import app.solina.kids.data.LESSONS_PER_GRADE
 import app.solina.kids.data.ProgressStore
 import app.solina.kids.data.Subject
 import app.solina.kids.data.gradeName
@@ -59,7 +60,9 @@ fun GradeScreen(
         val stars = mutableMapOf<Int, Int>()
         val unlocked = mutableMapOf<Int, Boolean>()
         for (g in grades) {
-            stars[g] = store.starsFor(subject, g)
+            stars[g] = (0 until LESSONS_PER_GRADE).sumOf { lesson ->
+                store.starsFor(subject, g, lesson)
+            }
             unlocked[g] = store.isGradeUnlocked(subject, g)
         }
         starsMap = stars

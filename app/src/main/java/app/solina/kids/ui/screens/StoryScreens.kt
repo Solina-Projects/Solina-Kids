@@ -223,7 +223,7 @@ fun StoryReaderScreen(
         Spacer(Modifier.height(12.dp))
 
         if (finished) {
-            MascotBubble(MascotMood.CELEBRATE, "🎉 ${s.finishStory}", true)
+            MascotBubble(MascotMood.HAPPY, "🎉 ${s.finishStory}", true)
             Spacer(Modifier.height(16.dp))
             Text("⭐⭐⭐", fontSize = 48.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(16.dp))

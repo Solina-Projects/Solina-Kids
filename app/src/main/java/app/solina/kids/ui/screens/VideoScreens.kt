@@ -122,7 +122,7 @@ fun VideoPlayerScreen(
         if (video.assetFile != null) {
             ExoVideoPlayer(video.assetFile, Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(24.dp)))
         } else {
-            AnimatedLessonVideo(video, language, customise, Modifier.fillMaxWidth().height(240.dp))
+            AnimatedLessonVideo(video, s, language, customise, Modifier.fillMaxWidth().height(240.dp))
         }
         Spacer(Modifier.height(12.dp))
         Text(videoDesc(video, language), style = MaterialTheme.typography.titleMedium)
@@ -154,6 +154,7 @@ private fun ExoVideoPlayer(assetFile: String, modifier: Modifier) {
 @Composable
 private fun AnimatedLessonVideo(
     video: VideoLesson,
+    s: AppStrings,
     language: AppLanguage,
     customise: CustomiseSettings,
     modifier: Modifier,

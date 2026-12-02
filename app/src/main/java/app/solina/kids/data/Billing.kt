@@ -9,6 +9,7 @@ import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
+import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 import kotlinx.coroutines.CancellableContinuation
@@ -214,7 +215,7 @@ class PlayBillingProvider(
                 ),
             )
             .build()
-        val details = suspendCancellableCoroutine { cont ->
+        val details = suspendCancellableCoroutine<ProductDetails?> { cont ->
             client.queryProductDetailsAsync(params) { _, detailsList ->
                 if (cont.isActive) cont.resume(detailsList.firstOrNull())
             }

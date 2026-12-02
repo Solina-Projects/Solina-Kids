@@ -48,15 +48,15 @@ private fun solinaTypography(family: FontFamily, scale: Float, bold: Boolean): T
     val bodyWeight = if (bold) FontWeight.Bold else FontWeight.Normal
     fun s(base: Float) = (base * scale).sp
     return Typography(
-        displayLarge = TextStyle(family, fontSize = s(48), fontWeight = FontWeight.Bold),
-        displayMedium = TextStyle(family, fontSize = s(40), fontWeight = FontWeight.Bold),
-        headlineLarge = TextStyle(family, fontSize = s(32), fontWeight = FontWeight.Bold),
-        headlineMedium = TextStyle(family, fontSize = s(26), fontWeight = FontWeight.Bold),
-        titleLarge = TextStyle(family, fontSize = s(22), fontWeight = FontWeight.Bold),
-        titleMedium = TextStyle(family, fontSize = s(18), fontWeight = FontWeight.Bold),
-        bodyLarge = TextStyle(family, fontSize = s(18), fontWeight = bodyWeight),
-        bodyMedium = TextStyle(family, fontSize = s(16), fontWeight = bodyWeight),
-        labelLarge = TextStyle(family, fontSize = s(16), fontWeight = FontWeight.Bold),
+        displayLarge = TextStyle(fontFamily = family, fontSize = s(48), fontWeight = FontWeight.Bold),
+        displayMedium = TextStyle(fontFamily = family, fontSize = s(40), fontWeight = FontWeight.Bold),
+        headlineLarge = TextStyle(fontFamily = family, fontSize = s(32), fontWeight = FontWeight.Bold),
+        headlineMedium = TextStyle(fontFamily = family, fontSize = s(26), fontWeight = FontWeight.Bold),
+        titleLarge = TextStyle(fontFamily = family, fontSize = s(22), fontWeight = FontWeight.Bold),
+        titleMedium = TextStyle(fontFamily = family, fontSize = s(18), fontWeight = FontWeight.Bold),
+        bodyLarge = TextStyle(fontFamily = family, fontSize = s(18), fontWeight = bodyWeight),
+        bodyMedium = TextStyle(fontFamily = family, fontSize = s(16), fontWeight = bodyWeight),
+        labelLarge = TextStyle(fontFamily = family, fontSize = s(16), fontWeight = FontWeight.Bold),
     )
 }
 
