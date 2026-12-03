@@ -47,12 +47,15 @@ import app.solina.kids.data.LogEvent
 import app.solina.kids.data.LogKind
 import app.solina.kids.data.ProgressStore
 import app.solina.kids.data.SecureStore
+import app.solina.kids.data.gateLockoutMillis
+import app.solina.kids.data.gateOptions
+import app.solina.kids.data.newGateQuestion
 import app.solina.kids.data.formatJalaliDate
 import app.solina.kids.data.formatJalaliDateTime
 import app.solina.kids.ui.components.KidButton
 import app.solina.kids.ui.components.KidTopBar
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.random.Random
 
 /**
  * Parent area — ALWAYS behind the parent gate (a random addition question).
@@ -62,26 +65,37 @@ import kotlin.random.Random
 
 // ---------- Gate ----------
 
+/** Wrong-answer counter shared by every visit to the gate in this app run
+ *  (so leaving and re-entering the gate does not reset the lock-out). */
+private object GateGuard {
+    var failures = 0
+    var lockedUntil = 0L
+
+    fun remainingSeconds(now: Long = System.currentTimeMillis()): Int {
+        val remaining = lockedUntil - now
+        return if (remaining <= 0L) 0 else ((remaining + 999) / 1000).toInt()
+    }
+}
+
 @Composable
 fun ParentGateScreen(
     s: AppStrings,
     onBack: () -> Unit,
     onPassed: () -> Unit,
 ) {
-    val question = remember {
-        val a = Random.nextInt(3, 10)
-        val b = Random.nextInt(3, 10)
-        Triple(a, b, a + b)
-    }
-    val options = remember(question) {
-        val wrong = mutableSetOf<Int>()
-        while (wrong.size < 2) {
-            val w = question.third + Random.nextInt(-3, 4)
-            if (w != question.third && w > 0) wrong += w
+    // A wrong answer produces a NEW question, so guessing can't narrow it down.
+    var attempt by remember { mutableStateOf(0) }
+    val question = remember(attempt) { newGateQuestion() }
+    val options = remember(question) { gateOptions(question.answer) }
+    var showWrong by remember { mutableStateOf(false) }
+    var lockSeconds by remember { mutableStateOf(GateGuard.remainingSeconds()) }
+
+    LaunchedEffect(lockSeconds > 0) {
+        while (lockSeconds > 0) {
+            delay(1000)
+            lockSeconds = GateGuard.remainingSeconds()
         }
-        (wrong + question.third).shuffled()
     }
-    var wrongPick by remember { mutableStateOf<Int?>(null) }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         KidTopBar(s.parentGateTitle, onBack)
@@ -89,25 +103,45 @@ fun ParentGateScreen(
         Text(s.parentGateHint, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(24.dp))
         Text(
-            "${question.first} + ${question.second} = ?",
+            // The invisible left-to-right mark keeps the sum in order on RTL screens.
+            "\u200E${question.a} × ${question.b} + ${question.c} = ?",
             style = MaterialTheme.typography.displayMedium,
             fontWeight = FontWeight.Bold,
         )
         Spacer(Modifier.height(24.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             options.forEach { option ->
                 Button(
                     onClick = {
-                        if (option == question.third) onPassed() else wrongPick = option
+                        if (option == question.answer) {
+                            GateGuard.failures = 0
+                            GateGuard.lockedUntil = 0L
+                            onPassed()
+                        } else {
+                            GateGuard.failures++
+                            GateGuard.lockedUntil =
+                                System.currentTimeMillis() + gateLockoutMillis(GateGuard.failures)
+                            lockSeconds = GateGuard.remainingSeconds()
+                            showWrong = true
+                            attempt++
+                        }
                     },
+                    enabled = lockSeconds == 0,
                     modifier = Modifier.weight(1f).height(72.dp),
                     shape = RoundedCornerShape(16.dp),
                 ) {
-                    Text("$option", style = MaterialTheme.typography.headlineMedium)
+                    Text("$option", style = MaterialTheme.typography.headlineSmall)
                 }
             }
         }
-        if (wrongPick != null) {
+        if (lockSeconds > 0) {
+            Spacer(Modifier.height(16.dp))
+            Text(
+                s.tryAgainIn.format(lockSeconds),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        } else if (showWrong) {
             Spacer(Modifier.height(16.dp))
             Text("❌", style = MaterialTheme.typography.headlineMedium)
         }

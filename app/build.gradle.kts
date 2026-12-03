@@ -83,4 +83,7 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.8.5")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
+
+    // Local JVM unit tests (lock rules, security rules, strings): ./gradlew testDebugUnitTest
+    testImplementation("junit:junit:4.13.2")
 }

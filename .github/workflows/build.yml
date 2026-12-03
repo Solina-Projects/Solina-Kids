@@ -7,6 +7,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,10 +26,17 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v3
 
-      - name: Build debug APK
+      - name: Unit tests (lock rules, security rules, strings)
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew testDebugUnitTest
+
+      - name: Android lint (report only for now — does not fail the build)
+        continue-on-error: true
+        run: ./gradlew lintDebug
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug
 
       - name: Build release APK (R8 check, unsigned — no Release is published)
         run: ./gradlew assembleRelease
@@ -36,3 +46,11 @@ jobs:
         with:
           name: SolinaKids-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SolinaKids-lint
+          path: app/build/reports/lint-results-debug.html
+          if-no-files-found: ignore

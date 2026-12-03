@@ -45,6 +45,7 @@ import app.solina.kids.data.stories
 import app.solina.kids.data.stringsFor
 import app.solina.kids.data.verifyAppSignature
 import app.solina.kids.data.videoLessons
+import app.solina.kids.ui.components.LocalAppStrings
 import app.solina.kids.ui.screens.AppLockScreen
 import app.solina.kids.ui.screens.BrainGameScreen
 import app.solina.kids.ui.screens.BrainHomeScreen
@@ -98,7 +99,13 @@ class MainActivity : FragmentActivity() {
         val logStore = ActivityLogStore(applicationContext)
         val customiseStore = CustomiseStore(applicationContext)
         val drawingStore = DrawingStore(applicationContext)
-        val billing = BillingProviderFactory.create(applicationContext, store, testMode = true)
+        // Fake (free) purchases only in debug builds: a release build always
+        // talks to the real store, so it can never hand out purchases for free.
+        val billing = BillingProviderFactory.create(
+            applicationContext,
+            store,
+            testMode = BuildConfig.DEBUG,
+        )
         // Anti-tamper, computed once at launch (see data/AntiTamper.kt).
         val signatureResult = verifyAppSignature(applicationContext)
         val risks = detectDeviceRisks(applicationContext)
@@ -131,6 +138,15 @@ class MainActivity : FragmentActivity() {
             LaunchedEffect(Unit) {
                 logStore.logTech("app", "Signature check: $signatureResult")
                 risks.forEach { risk -> logStore.logTech("app", "Device risk: ${risk.id} — ${risk.detail}") }
+            }
+            // Re-read owned products from the store at launch, so purchases
+            // come back after a reinstall or if the secure store was reset.
+            LaunchedEffect(Unit) {
+                try {
+                    billing.restore()
+                } catch (e: Exception) {
+                    logStore.logTech("billing", "Restore at launch failed: ${e.message}")
+                }
             }
             // A re-signed APK (release build with a configured expected hash)
             // is closed with a polite message. In Phase 1 the expected hash is
@@ -174,7 +190,10 @@ class MainActivity : FragmentActivity() {
                     // Inner theme with the real language → correct font
                     // (Vazirmatn for FA/AR, Baloo 2 for EN).
                     SolinaKidsTheme(settings = customiseSettings, language = language) {
-                        CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                        CompositionLocalProvider(
+                            LocalLayoutDirection provides direction,
+                            LocalAppStrings provides s,
+                        ) {
                             AppLockScreen(
                                 strings = s,
                                 secureStore = store.secureStore,
@@ -186,7 +205,10 @@ class MainActivity : FragmentActivity() {
                 }
 
                 SolinaKidsTheme(settings = customiseSettings, language = language) {
-                    CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                    CompositionLocalProvider(
+                        LocalLayoutDirection provides direction,
+                        LocalAppStrings provides s,
+                    ) {
                         val nav = rememberNavController()
                         Scaffold(modifier = Modifier.fillMaxSize()) { inner ->
                             NavHost(
