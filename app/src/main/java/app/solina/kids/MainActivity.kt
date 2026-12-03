@@ -40,6 +40,7 @@ import app.solina.kids.data.SavedDrawing
 import app.solina.kids.data.SignatureResult
 import app.solina.kids.data.Subject
 import app.solina.kids.data.detectDeviceRisks
+import app.solina.kids.data.isWordGrade
 import app.solina.kids.data.quranSurahs
 import app.solina.kids.data.stories
 import app.solina.kids.data.stringsFor
@@ -79,6 +80,7 @@ import app.solina.kids.ui.screens.StoryListScreen
 import app.solina.kids.ui.screens.StoryReaderScreen
 import app.solina.kids.ui.screens.VideoListScreen
 import app.solina.kids.ui.screens.VideoPlayerScreen
+import app.solina.kids.ui.screens.WordReadingScreen
 import app.solina.kids.ui.screens.WritingScreen
 import app.solina.kids.ui.theme.SolinaKidsTheme
 import kotlinx.coroutines.launch
@@ -287,17 +289,32 @@ class MainActivity : FragmentActivity() {
                                 ) { backStack ->
                                     val grade = backStack.arguments?.getInt("grade") ?: 0
                                     val lesson = backStack.arguments?.getInt("lesson") ?: 0
-                                    ReadingScreen(
-                                        s = s,
-                                        language = language,
-                                        grade = grade,
-                                        lesson = lesson,
-                                        store = store,
-                                        logStore = logStore,
-                                        customise = customiseSettings,
-                                        onBack = { nav.popBackStack() },
-                                        onHome = { nav.navigate("home") { popUpTo("home") { inclusive = true } } },
-                                    )
+                                    if (isWordGrade(grade)) {
+                                        // Grades 1-2: words and sentences (data/WordContent.kt).
+                                        WordReadingScreen(
+                                            s = s,
+                                            language = language,
+                                            grade = grade,
+                                            lesson = lesson,
+                                            store = store,
+                                            logStore = logStore,
+                                            customise = customiseSettings,
+                                            onBack = { nav.popBackStack() },
+                                            onHome = { nav.navigate("home") { popUpTo("home") { inclusive = true } } },
+                                        )
+                                    } else {
+                                        ReadingScreen(
+                                            s = s,
+                                            language = language,
+                                            grade = grade,
+                                            lesson = lesson,
+                                            store = store,
+                                            logStore = logStore,
+                                            customise = customiseSettings,
+                                            onBack = { nav.popBackStack() },
+                                            onHome = { nav.navigate("home") { popUpTo("home") { inclusive = true } } },
+                                        )
+                                    }
                                 }
                                 composable(
                                     "writing/{grade}/{lesson}",

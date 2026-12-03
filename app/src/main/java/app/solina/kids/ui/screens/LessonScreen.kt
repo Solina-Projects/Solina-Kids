@@ -126,7 +126,7 @@ fun LessonScreen(
                                 style = MaterialTheme.typography.titleLarge,
                             )
                             Text(
-                                text = lessonSubtitle(language, subject, lesson, letters),
+                                text = lessonSubtitle(language, subject, lesson, letters, grade),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                             StarRow(stars)
