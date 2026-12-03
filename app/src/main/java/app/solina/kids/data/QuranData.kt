@@ -5,8 +5,9 @@ package app.solina.kids.data
  * SOURCE (verified 2026-12-02, NOT typed from memory):
  *   Arabic: api.alquran.cloud/v1/surah/{n}/quran-uthmani (Tanzil Uthmani text)
  *   Persian: api.alquran.cloud/v1/surah/{n}/fa.ansarian (Ansarian translation)
- * Only these 5 surahs in Phase 1; the rest of Juz 30 comes in Phase 2
- * after the same API verification. Arabic text is never edited.
+ * These 5 surahs are the hand-checked core. The rest of Juz 30 is generated
+ * by tools/gen_quran.py (run by the "Generate Quran data" GitHub workflow) from
+ * the same API into QuranGenerated.kt. Arabic text is never typed or edited by hand.
  */
 data class QuranVerse(val arabic: String, val translationFa: String, val translationEn: String)
 
@@ -36,7 +37,7 @@ fun quranVerseTranslation(verse: QuranVerse, language: AppLanguage): String? = w
     AppLanguage.EN -> verse.translationEn
 }
 
-val quranSurahs: List<QuranSurah> = listOf(
+private val coreSurahs: List<QuranSurah> = listOf(
     QuranSurah(1, "سُورَةُ ٱلْفَاتِحَةِ", "فاتحه", "Al-Fatiha", listOf(
         QuranVerse("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", "به نام خدا که رحمتش بی‌اندازه است و مهربانی‌اش همیشگی.", "In the name of Allah, the Most Gracious, the Most Merciful."),
         QuranVerse("ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ", "همه ستایش ها، ویژه خدا، مالک و مربّی جهانیان است.", "All praise belongs to Allah, Lord of all the worlds."),
@@ -73,3 +74,6 @@ val quranSurahs: List<QuranSurah> = listOf(
         QuranVerse("مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ", "از جنّیان و آدمیان.", "From among jinn and people."),
     )),
 )
+
+/** Core surahs plus the generated ones, in Mushaf order (Al-Fatiha first). */
+val quranSurahs: List<QuranSurah> = (coreSurahs + generatedSurahs).distinctBy { it.number }.sortedBy { it.number }

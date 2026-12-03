@@ -177,6 +177,15 @@ class ProgressStore(private val context: Context) {
             .sumOf { (_, value) -> (value as? Int) ?: 0 }
     }
 
+    /** Lessons worth repeating (1-2 stars), for the Home "review" card. */
+    val weakLessonsFlow: Flow<List<WeakLesson>> = context.dataStore.data.map { prefs ->
+        pickReviewLessons(
+            prefs.asMap().entries.mapNotNull { (key, value) ->
+                (value as? Int)?.let { parseStarsKey(key.name, it) }
+            },
+        )
+    }
+
     // ---------- Drawing (free, no payment lock) ----------
 
     private val drawingStarsKey = intPreferencesKey("stars_drawing_total")

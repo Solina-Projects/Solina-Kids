@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,6 +35,8 @@ import app.solina.kids.data.CustomiseSettings
 import app.solina.kids.data.ProgressStore
 import app.solina.kids.data.SectionKey
 import app.solina.kids.data.Subject
+import app.solina.kids.data.WeakLesson
+import app.solina.kids.data.gradeName
 import app.solina.kids.ui.GardenBadge
 import app.solina.kids.ui.Mascot
 import app.solina.kids.ui.MascotBubble
@@ -68,8 +71,10 @@ fun HomeScreen(
     onCustomise: () -> Unit,
     onParent: () -> Unit,
     onChangeLanguage: () -> Unit,
+    onReview: (WeakLesson) -> Unit = {},
 ) {
     val totalStars by store.totalStarsFlow.collectAsState(initial = 0)
+    val weakLessons by store.weakLessonsFlow.collectAsState(initial = emptyList())
 
     Box(
         modifier = Modifier
@@ -148,6 +153,31 @@ fun HomeScreen(
                                 "⭐ $totalStars",
                                 style = MaterialTheme.typography.titleMedium,
                             )
+                        }
+                    }
+                }
+                if (weakLessons.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    GlassCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
+                            Text(
+                                "🔁 ${s.reviewTitle}",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            weakLessons.forEach { weak ->
+                                val subjectName = when (weak.subject) {
+                                    Subject.READING -> "🌳 ${s.reading}"
+                                    Subject.WRITING -> "🌊 ${s.writing}"
+                                    Subject.MATH -> "🔢 ${s.math}"
+                                }
+                                TextButton(onClick = { onReview(weak) }) {
+                                    Text(
+                                        "$subjectName — ${gradeName(language, weak.grade)} — ${s.lesson} ${weak.lesson + 1}  ${"⭐".repeat(weak.stars)}",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                    )
+                                }
+                            }
                         }
                     }
                 }
