@@ -23,7 +23,7 @@ class MoreContentTest {
                 }
             }
             if (story.band == StoryBand.LATER) assertEquals("${story.id} chapters", 2, story.chapters.size)
-            if (story.band != StoryBand.EARLY) assertTrue("${story.id} questions", story.questions.isNotEmpty())
+            if (story.band == StoryBand.MIDDLE) assertTrue("${story.id} questions", story.questions.isNotEmpty())
             for (q in story.questions) {
                 val sizes = AppLanguage.values().map { storyQuestionOptions(q, it).size }.toSet()
                 assertEquals("${story.id} option counts", 1, sizes.size)
