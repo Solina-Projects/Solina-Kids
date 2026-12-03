@@ -40,6 +40,7 @@ import app.solina.kids.data.SavedDrawing
 import app.solina.kids.data.SignatureResult
 import app.solina.kids.data.Subject
 import app.solina.kids.data.detectDeviceRisks
+import app.solina.kids.data.isTextGrade
 import app.solina.kids.data.isWordGrade
 import app.solina.kids.data.quranSurahs
 import app.solina.kids.data.stories
@@ -289,8 +290,9 @@ class MainActivity : FragmentActivity() {
                                 ) { backStack ->
                                     val grade = backStack.arguments?.getInt("grade") ?: 0
                                     val lesson = backStack.arguments?.getInt("lesson") ?: 0
-                                    if (isWordGrade(grade)) {
-                                        // Grades 1-2: words and sentences (data/WordContent.kt).
+                                    if (isWordGrade(grade) || isTextGrade(grade)) {
+                                        // Grades 1-2: words and sentences (data/WordContent.kt);
+                                        // grades 3-6: short texts + questions (data/Passages.kt).
                                         WordReadingScreen(
                                             s = s,
                                             language = language,

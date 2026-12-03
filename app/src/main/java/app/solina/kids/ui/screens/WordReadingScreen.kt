@@ -55,12 +55,18 @@ import app.solina.kids.data.BuildQuestion
 import app.solina.kids.data.ChoiceQuestion
 import app.solina.kids.data.CustomiseSettings
 import app.solina.kids.data.LogKind
+import app.solina.kids.data.Passage
 import app.solina.kids.data.ProgressStore
 import app.solina.kids.data.Subject
 import app.solina.kids.data.WordQuestion
 import app.solina.kids.data.WordTask
 import app.solina.kids.data.WordTheme
 import app.solina.kids.data.gradeName
+import app.solina.kids.data.isTextGrade
+import app.solina.kids.data.passageForLesson
+import app.solina.kids.data.passageLessonQuestions
+import app.solina.kids.data.passageText
+import app.solina.kids.data.passageTitle
 import app.solina.kids.data.sentencesForTheme
 import app.solina.kids.data.speakableText
 import app.solina.kids.data.starsForScore
@@ -103,11 +109,17 @@ fun WordReadingScreen(
     val speak = rememberSpeech(language, customise.soundEnabled, customise.speechRate)
     val say: (String) -> Unit = { text -> speak(speakableText(language, text)) }
     val theme = themeForLesson(lesson)
-    var inQuiz by remember { mutableStateOf(theme == null) }
+    val passage = remember(grade, lesson) { if (isTextGrade(grade)) passageForLesson(grade, lesson) else null }
+    val hasLearnPhase = theme != null || passage != null
+    var inQuiz by remember { mutableStateOf(!hasLearnPhase) }
     var round by remember { mutableIntStateOf(0) }
     val startTime = remember { System.currentTimeMillis() }
     val questions = remember(language, grade, lesson, round, inQuiz) {
-        if (inQuiz) wordLessonQuestions(language, grade, lesson) else emptyList()
+        when {
+            !inQuiz -> emptyList()
+            passage != null -> passageLessonQuestions(language, grade, lesson)
+            else -> wordLessonQuestions(language, grade, lesson)
+        }
     }
 
     Column(
@@ -120,7 +132,9 @@ fun WordReadingScreen(
             onBack,
             worldEmoji = "🌳",
         )
-        if (!inQuiz && theme != null) {
+        if (!inQuiz && passage != null) {
+            PassageLearn(s, language, passage, say) { inQuiz = true }
+        } else if (!inQuiz && theme != null) {
             if (grade == 1) {
                 WordLearn(s, language, theme, say) { inQuiz = true }
             } else {
@@ -146,10 +160,10 @@ fun WordReadingScreen(
                     }
                 },
                 onExit = {
-                    if (theme == null) {
-                        round++
-                    } else {
+                    if (hasLearnPhase) {
                         inQuiz = false
+                    } else {
+                        round++
                     }
                 },
                 onHome = onHome,
@@ -242,6 +256,52 @@ private fun ColumnScope.WordLearn(
         }
     }
     Spacer(Modifier.height(12.dp))
+    KidButton("🚪 ${s.quiz}", onClick = onStartQuiz)
+}
+
+/** Grades 3-6: read (or listen to) the text, then answer questions about it. */
+@Composable
+private fun ColumnScope.PassageLearn(
+    s: AppStrings,
+    language: AppLanguage,
+    passage: Passage,
+    say: (String) -> Unit,
+    onStartQuiz: () -> Unit,
+) {
+    val text = passageText(passage, language)
+    Text(
+        "${passage.emoji} ${passageTitle(passage, language)}",
+        style = MaterialTheme.typography.titleLarge,
+        color = SolinaPurple,
+    )
+    Spacer(Modifier.height(8.dp))
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .weight(1f),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+        ) {
+            Text(text, fontSize = 22.sp, lineHeight = 36.sp)
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    Button(
+        onClick = { say(text) },
+        colors = ButtonDefaults.buttonColors(containerColor = SolinaGreen),
+        shape = RoundedCornerShape(16.dp),
+    ) {
+        Icon(Icons.Filled.VolumeUp, contentDescription = null)
+        Text("  ${s.listen}", style = MaterialTheme.typography.titleMedium)
+    }
+    Spacer(Modifier.height(8.dp))
     KidButton("🚪 ${s.quiz}", onClick = onStartQuiz)
 }
 

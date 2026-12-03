@@ -21,6 +21,9 @@ enum class WordTask {
 
     /** Grade 2: a picture is shown, pick the sentence that matches it. */
     PICK_SENTENCE,
+
+    /** Grades 3-6: a question about the text that was just read. */
+    READ_ANSWER,
 }
 
 /** Questions per round (research: 5-8 items, then switch activity). */

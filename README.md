@@ -270,8 +270,16 @@ Writing for grades 1–2 (lessons 1–4) traces the words of the same themes
 (short words in grade 1, longer ones in grade 2). Wrong choices for a sentence
 come from the same theme only, so two answers can never both be right.
 All text was written for this app; **have the Arabic reviewed by a native
-speaker** before release. Grades 3–6 still use the letter lessons — new
-content for them is the next step.
+speaker** before release.
+
+### Reading for grades 3–6 (short texts)
+
+`data/Passages.kt` has 6 original texts for grades 3–4 and 6 for grades 5–6
+(science, health, safety, nature, Ibn Sina), each in FA/AR/EN with 4
+comprehension questions. Lessons 1–6 = the 6 texts: read or listen, then
+answer. Odd grades (3, 5) get the first 3 questions, even grades (4, 6) get
+all 4 (the last one needs a little thinking). Writing for grades 3–6 still
+uses the letter lessons.
 
 ## Tests
 
