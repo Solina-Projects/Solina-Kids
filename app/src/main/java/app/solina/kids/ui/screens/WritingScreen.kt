@@ -48,7 +48,9 @@ import app.solina.kids.data.LogKind
 import app.solina.kids.data.ProgressStore
 import app.solina.kids.data.Subject
 import app.solina.kids.data.gradeName
+import app.solina.kids.data.isTextGrade
 import app.solina.kids.data.isWordGrade
+import app.solina.kids.data.writingVocabFor
 import app.solina.kids.data.letterEmoji
 import app.solina.kids.data.lettersFor
 import app.solina.kids.data.writingLessonLetters
@@ -86,14 +88,18 @@ fun WritingScreen(
     val speak = rememberSpeech(language, customise.soundEnabled, customise.speechRate)
     // Grades 1-2, lessons 0-3: trace the words of a picture theme.
     val wordGrade = isWordGrade(grade) && lesson <= 3
+    // Grades 3-6: trace the key words of the reading text of the same lesson.
+    val vocabGrade = isTextGrade(grade)
     val letters = remember(language, grade, lesson) {
-        if (wordGrade) {
+        if (vocabGrade) {
+            writingVocabFor(language, grade, lesson)
+        } else if (wordGrade) {
             writingWordsFor(language, grade, lesson)
         } else {
             writingLessonLetters(lettersFor(language), lesson)
         }
     }
-    val traceWords = lesson >= 4 || wordGrade
+    val traceWords = lesson >= 4 || wordGrade || vocabGrade
     var selected by remember(letters) { mutableStateOf(letters.first()) }
     val strokes = remember { mutableStateListOf<List<Offset>>() }
     var currentStroke by remember { mutableStateOf<List<Offset>>(emptyList()) }
@@ -153,8 +159,8 @@ fun WritingScreen(
                     ),
                 ) {
                     Text(
-                        text = if (wordGrade) item.word else item.letter,
-                        fontSize = if (wordGrade) 22.sp else 28.sp,
+                        text = if (wordGrade || vocabGrade) item.word else item.letter,
+                        fontSize = if (wordGrade || vocabGrade) 22.sp else 28.sp,
                         color = if (item == selected) Color.White else SolinaPurple,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                     )
@@ -193,7 +199,12 @@ fun WritingScreen(
                             color = android.graphics.Color.argb(
                                 guideAlpha, 0xED, 0xE7, 0xF6,
                             )
-                            textSize = if (traceWords) size.minDimension * 0.45f else size.minDimension * 0.9f
+                            textSize = if (traceWords) {
+                                // Long words shrink so they always fit the board.
+                                minOf(size.minDimension * 0.45f, size.width * 0.9f / (guideText.length.coerceAtLeast(1) * 0.62f))
+                            } else {
+                                size.minDimension * 0.9f
+                            }
                             textAlign = android.graphics.Paint.Align.CENTER
                             typeface = android.graphics.Typeface.DEFAULT_BOLD
                         }

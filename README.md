@@ -278,8 +278,11 @@ speaker** before release.
 (science, health, safety, nature, Ibn Sina), each in FA/AR/EN with 4
 comprehension questions. Lessons 1–6 = the 6 texts: read or listen, then
 answer. Odd grades (3, 5) get the first 3 questions, even grades (4, 6) get
-all 4 (the last one needs a little thinking). Writing for grades 3–6 still
-uses the letter lessons.
+all 4 (the last one needs a little thinking).
+
+Writing for grades 3–6 (`data/WritingVocab.kt`): lesson N practises five key
+words of reading text N — trace, copy, then write from memory (spelling). Long
+words shrink so they fit the board.
 
 ## Tests
 
