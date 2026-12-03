@@ -280,4 +280,4 @@ private val coreStories: List<Story> = listOf(
 )
 
 /** All stories: the core set plus the extra library in StoriesMore.kt. */
-val stories: List<Story> = coreStories + extraStories
+val stories: List<Story> = coreStories + extraStories + extraStories2
