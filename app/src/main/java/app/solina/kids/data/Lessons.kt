@@ -37,7 +37,10 @@ fun lessonSubtitle(
 ): String {
     val s = stringsFor(language)
     return when (subject) {
-        Subject.READING -> if (isWordGrade(grade)) {
+        Subject.READING -> if (isTextGrade(grade)) {
+            // Grades 3-6: one short text per lesson.
+            passageForLesson(grade, lesson)?.let { "${it.emoji} ${passageTitle(it, language)}" } ?: s.quiz
+        } else if (isWordGrade(grade)) {
             // Grades 1-2: a picture theme per lesson, then two mixed games.
             wordLessonSubtitle(language, grade, lesson, s)
         } else when (lesson) {
