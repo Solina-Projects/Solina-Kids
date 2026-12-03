@@ -307,3 +307,11 @@ Gradle dist or rely on CI), the CI run is the source of truth.
 - Release keystore + `EXPECTED_SIGNATURE_SHA256` filled in + signature-check test
 - Device test on POCO F3 (all flows, fingerprint lock on a real sensor, TTS
   in all 3 languages, install-over behaviour)
+
+## More content (stories, values, brain games, word problems)
+
+- `data/StoriesMore.kt`: 6 extra original stories (2 per band) in FA/AR/EN.
+- `data/ReligiousMore.kt`: 2 more prophet stories and 10 more values questions. Retold in our own words; **no Quran/hadith/dua Arabic text** is hand-written here — that must be copied from a verified source.
+- `data/BrainGames.kt`: more memory symbols, odd-one-out pairs and category groups.
+- `data/WordProblems.kt`: story problems for grades 2–5 (add/subtract, groups, sharing, time, area, perimeter, discount, average, speed), mixed ~30% into math rounds.
+- Tests: `MoreContentTest.kt` checks every story/question is complete in all languages and word-problem answers are valid.
