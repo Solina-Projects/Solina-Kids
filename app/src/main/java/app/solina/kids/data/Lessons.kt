@@ -28,10 +28,19 @@ fun writingLessonLetters(letters: List<LetterItem>, lesson: Int): List<LetterIte
 }
 
 /** Short localized subtitle for a lesson card. */
-fun lessonSubtitle(language: AppLanguage, subject: Subject, lesson: Int, letters: List<LetterItem>): String {
+fun lessonSubtitle(
+    language: AppLanguage,
+    subject: Subject,
+    lesson: Int,
+    letters: List<LetterItem>,
+    grade: Int = 0,
+): String {
     val s = stringsFor(language)
     return when (subject) {
-        Subject.READING -> when (lesson) {
+        Subject.READING -> if (isWordGrade(grade)) {
+            // Grades 1-2: a picture theme per lesson, then two mixed games.
+            wordLessonSubtitle(language, grade, lesson, s)
+        } else when (lesson) {
             4 -> s.quizLetters
             5 -> s.quizWords
             else -> {
@@ -39,7 +48,9 @@ fun lessonSubtitle(language: AppLanguage, subject: Subject, lesson: Int, letters
                 s.lettersRange(chunk.first().letter, chunk.last().letter)
             }
         }
-        Subject.WRITING -> when (lesson) {
+        Subject.WRITING -> if (isWordGrade(grade) && lesson <= 3) {
+            themeForLesson(lesson)?.let { "${it.emoji} ${it.title(language)}" } ?: s.traceWords
+        } else when (lesson) {
             4, 5 -> s.traceWords
             else -> {
                 val chunk = writingLessonLetters(letters, lesson)
@@ -47,5 +58,17 @@ fun lessonSubtitle(language: AppLanguage, subject: Subject, lesson: Int, letters
             }
         }
         Subject.MATH -> s.questionsLabel(10) + if (lesson >= FREE_LESSONS) " • ${s.hard}" else ""
+    }
+}
+
+/** Subtitle of a reading lesson in grade 1 (words) or 2 (sentences). */
+private fun wordLessonSubtitle(language: AppLanguage, grade: Int, lesson: Int, s: AppStrings): String {
+    val theme = themeForLesson(lesson)
+    return when {
+        theme != null -> "${theme.emoji} ${theme.title(language)}"
+        grade == 1 && lesson == 4 -> s.buildWordTask
+        grade == 1 -> s.listenPickPicture
+        lesson == 4 -> s.buildSentenceTask
+        else -> s.pickSentenceForPicture
     }
 }

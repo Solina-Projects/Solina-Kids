@@ -255,6 +255,24 @@ one real purchase. No real key, no real payment, no release in Phase 1.
 - English Quran meanings are simple English renderings of these famous short
   verses, labelled as meanings, not a formal translation.
 
+## Reading & writing content for grades 1–2
+
+Grade 0 stays letters-only. From grade 1 the lessons are different (data in
+`data/WordContent.kt`, games in `data/WordQuestions.kt` and
+`ui/screens/WordReadingScreen.kt`):
+
+| Grade | Lessons 1–4 (one picture theme each: animals, food, family & body, around me) | Lesson 5 | Lesson 6 |
+|---|---|---|---|
+| 1 — words (32, three languages, fully vocalized) | learn the words, then "which word matches the picture?" | build the word from scrambled letters | listen and tap the right picture |
+| 2 — sentences (20, built from the grade-1 words) | read the sentences, then fill the missing word | build the sentence from scrambled words | which sentence matches the picture? |
+
+Writing for grades 1–2 (lessons 1–4) traces the words of the same themes
+(short words in grade 1, longer ones in grade 2). Wrong choices for a sentence
+come from the same theme only, so two answers can never both be right.
+All text was written for this app; **have the Arabic reviewed by a native
+speaker** before release. Grades 3–6 still use the letter lessons — new
+content for them is the next step.
+
 ## Tests
 
 Local JVM unit tests (no device): `./gradlew testDebugUnitTest` — unlock rules,

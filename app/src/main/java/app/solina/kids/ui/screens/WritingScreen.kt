@@ -48,9 +48,11 @@ import app.solina.kids.data.LogKind
 import app.solina.kids.data.ProgressStore
 import app.solina.kids.data.Subject
 import app.solina.kids.data.gradeName
+import app.solina.kids.data.isWordGrade
 import app.solina.kids.data.letterEmoji
 import app.solina.kids.data.lettersFor
 import app.solina.kids.data.writingLessonLetters
+import app.solina.kids.data.writingWordsFor
 import app.solina.kids.ui.MascotBubble
 import app.solina.kids.ui.MascotMood
 import app.solina.kids.ui.components.KidButton
@@ -82,10 +84,16 @@ fun WritingScreen(
 ) {
     val scope = rememberCoroutineScope()
     val speak = rememberSpeech(language, customise.soundEnabled, customise.speechRate)
-    val letters = remember(language, lesson) {
-        writingLessonLetters(lettersFor(language), lesson)
+    // Grades 1-2, lessons 0-3: trace the words of a picture theme.
+    val wordGrade = isWordGrade(grade) && lesson <= 3
+    val letters = remember(language, grade, lesson) {
+        if (wordGrade) {
+            writingWordsFor(language, grade, lesson)
+        } else {
+            writingLessonLetters(lettersFor(language), lesson)
+        }
     }
-    val traceWords = lesson >= 4
+    val traceWords = lesson >= 4 || wordGrade
     var selected by remember(letters) { mutableStateOf(letters.first()) }
     val strokes = remember { mutableStateListOf<List<Offset>>() }
     var currentStroke by remember { mutableStateOf<List<Offset>>(emptyList()) }
@@ -123,7 +131,7 @@ fun WritingScreen(
             worldEmoji = "🌊",
         )
         Text(
-            "$phaseLabel: $guideText ${letterEmoji(language, selected.letter)}",
+            "$phaseLabel: $guideText ${selected.emoji ?: letterEmoji(language, selected.letter)}",
             style = MaterialTheme.typography.titleLarge,
         )
         Text(s.startHere, style = MaterialTheme.typography.bodyLarge, color = SolinaPurple)
@@ -145,8 +153,8 @@ fun WritingScreen(
                     ),
                 ) {
                     Text(
-                        text = item.letter,
-                        fontSize = 28.sp,
+                        text = if (wordGrade) item.word else item.letter,
+                        fontSize = if (wordGrade) 22.sp else 28.sp,
                         color = if (item == selected) Color.White else SolinaPurple,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                     )

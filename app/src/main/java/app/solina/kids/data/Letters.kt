@@ -6,6 +6,8 @@ data class LetterItem(
     val word: String,
     /** Short pronunciation hint used for TextToSpeech (letter + word). */
     val speakText: String,
+    /** Own picture; null = use the letter's picture (see letterEmoji). */
+    val emoji: String? = null,
 )
 
 val persianLetters = listOf(
