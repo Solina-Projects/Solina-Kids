@@ -51,7 +51,10 @@ fun lessonSubtitle(
                 s.lettersRange(chunk.first().letter, chunk.last().letter)
             }
         }
-        Subject.WRITING -> if (isWordGrade(grade) && lesson <= 3) {
+        Subject.WRITING -> if (isTextGrade(grade)) {
+            // Grades 3-6: key words of the reading text of the same lesson.
+            passageForLesson(grade, lesson)?.let { "${it.emoji} ${passageTitle(it, language)}" } ?: s.traceWords
+        } else if (isWordGrade(grade) && lesson <= 3) {
             themeForLesson(lesson)?.let { "${it.emoji} ${it.title(language)}" } ?: s.traceWords
         } else when (lesson) {
             4, 5 -> s.traceWords
