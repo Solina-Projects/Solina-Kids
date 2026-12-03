@@ -27,8 +27,20 @@ fun localeFor(language: AppLanguage): Locale = when (language) {
 class AudioEngine(private val context: Context) {
 
     private var tts: TextToSpeech? = null
+    private var ttsReady = false
+    private var voiceMissing = false
     private var currentLanguage: AppLanguage = AppLanguage.FA
     private var mediaPlayer: MediaPlayer? = null
+
+    /** The latest speak request that arrived while the engine was still starting. */
+    private var pending: (() -> Unit)? = null
+
+    /**
+     * Called (main thread) once per language per app run when this phone has
+     * no voice for it — e.g. Persian TTS data is not installed. Without this
+     * a pre-reader would just hear silence and think the app is broken.
+     */
+    var onVoiceMissing: ((AppLanguage) -> Unit)? = null
 
     /** Speaking speed: 0.75 slow, 1.0 normal, 1.25 fast. */
     var rate: Float = 1.0f
@@ -39,18 +51,43 @@ class AudioEngine(private val context: Context) {
     private fun ensureTts(language: AppLanguage, onReady: () -> Unit) {
         if (tts == null || currentLanguage != language) {
             tts?.shutdown()
+            ttsReady = false
+            voiceMissing = false
             currentLanguage = language
-            tts = TextToSpeech(context) { status ->
-                if (status == TextToSpeech.SUCCESS) {
-                    tts?.language = localeFor(language)
-                    tts?.setSpeechRate(rate)
-                    onReady()
-                }
-            }
-        } else {
+            pending = onReady
+            tts = TextToSpeech(context) { status -> onTtsInit(language, status) }
+        } else if (ttsReady) {
             tts?.setSpeechRate(rate)
             onReady()
+        } else if (!voiceMissing) {
+            // Engine still starting: remember only the latest request.
+            pending = onReady
         }
+    }
+
+    private fun onTtsInit(language: AppLanguage, status: Int) {
+        if (language != currentLanguage) return // language switched meanwhile
+        val engine = tts ?: return
+        if (status != TextToSpeech.SUCCESS) {
+            voiceMissing = true
+            reportMissing(language)
+            return
+        }
+        val result = engine.setLanguage(localeFor(language))
+        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            voiceMissing = true
+            pending = null
+            reportMissing(language)
+            return
+        }
+        engine.setSpeechRate(rate)
+        ttsReady = true
+        pending?.invoke()
+        pending = null
+    }
+
+    private fun reportMissing(language: AppLanguage) {
+        if (reportedMissing.add(language)) onVoiceMissing?.invoke(language)
     }
 
     /** Speak any text with TTS in the given language. */
@@ -89,7 +126,11 @@ class AudioEngine(private val context: Context) {
 
     fun stop() {
         tts?.stop()
-        mediaPlayer?.stop()
+        try {
+            mediaPlayer?.stop()
+        } catch (_: IllegalStateException) {
+            // Player already finished or released — nothing to stop.
+        }
     }
 
     fun shutdown() {
@@ -97,5 +138,12 @@ class AudioEngine(private val context: Context) {
         tts = null
         mediaPlayer?.release()
         mediaPlayer = null
+        ttsReady = false
+        pending = null
+    }
+
+    private companion object {
+        /** Languages already reported as missing in this app run (main thread only). */
+        val reportedMissing = mutableSetOf<AppLanguage>()
     }
 }

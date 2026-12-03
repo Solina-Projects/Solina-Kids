@@ -84,7 +84,7 @@ a religious section and drawing. Offline, no ads, no account, no internet needed
 
 Every UI string, menu, button, setting, message, store page, parent page, log
 page and customise page exists in **all 3 languages** (Persian, Arabic,
-English). Verified: `AppStrings` has the same 184 fields in `stringsFa`,
+English). Verified: `AppStrings` has the same 188 fields in `stringsFa`,
 `stringsAr` and `stringsEn`, with zero values left in another language
 (only the brand name "Solina Kids" is the same everywhere, on purpose).
 
@@ -170,29 +170,42 @@ one real purchase. No real key, no real payment, no release in Phase 1.
 - **App lock (optional, default OFF):** in Parent Settings, behind the parent
   gate. Fingerprint/face via `BiometricPrompt` (if the device has it) or a
   4-digit PIN as fallback. Default off so the child enters without friction;
-  the parent turns it on if wanted. The parent gate (addition question) for
+  the parent turns it on if wanted. A wrong PIN is allowed 5 times, then the pad
+  locks for 30 s, 60 s, 120 s … (max 15 min). The parent gate (a × b + c
+  question, new question after every miss, 30 s+ lock-out from the 3rd miss) for
   purchases/settings/log is separate and **always on**. On a phone with no
   sensor, only the PIN pad is shown — the app never breaks.
 - **Encrypted sensitive data:** purchases + PIN + app-lock flag live in
   `SecureStore` — `EncryptedSharedPreferences` backed by Android Keystore
   (AES256-GCM). The PIN itself is never stored, only its SHA-256 hash. If the
-  Keystore is unavailable, it falls back to plain prefs (rare; the app keeps
-  working). Stars/progress are not sensitive and stay in plain DataStore.
+  encrypted file cannot be opened it is reset once (purchases are re-read from
+  the store at launch); only if that fails too does it fall back to plain prefs
+  (rare; the app keeps working). Android backup is off (`allowBackup=false`) so a
+  restored backup can never carry a file whose Keystore key is gone. Stars/progress are not sensitive and stay in plain DataStore.
 - **R8 / ProGuard:** `isMinifyEnabled = true` + `isShrinkResources = true` in
-  the release build, with keep rules in `app/proguard-rules.pro`. CI also
+  the release build. The app's own code is **not** kept (so AntiTamper /
+  SecureStore / Billing are really obfuscated); `app/proguard-rules.pro` only
+  keeps Tink for EncryptedSharedPreferences. CI also
   builds the release APK to prove R8 does not break the build.
 - **Runtime signature check:** `data/AntiTamper.kt` compares the APK's
-  signing-certificate SHA-256 with the Solina release key. In Phase 1 the
-  expected hash is **empty** (no release keystore exists yet), so the check is
+  signing-certificate SHA-256 with the Solina release key(s). In Phase 1 the
+  expected set is **empty** (no release keystore exists yet), so the check is
   skipped and logged — debug testing on the POCO F3 never breaks. Before the
   first release, put the release keystore's SHA-256 in
-  `EXPECTED_SIGNATURE_SHA256` (from `apksigner verify --print-certs`); a
+  `EXPECTED_SIGNATURE_SHA256` (a set — one hash per distribution channel: for
+  Google Play with Play App Signing use the *app signing key* hash from the Play
+  Console, for Bazaar/Myket your own keystore, from `apksigner verify --print-certs`); a
   re-signed APK will then be closed with a polite message.
-- **Root / unofficial-installer detection:** warns the parent in the Parent
-  area, logs a technical event, and **disables purchases** while risky. It
+- **Root / unofficial-installer detection:** trusted installers are Play,
+  Cafe Bazaar and Myket; only real `su` files count as root (custom ROMs with
+  `test-keys` are no longer flagged); debug builds skip the installer check.
+  Warns the parent in the Parent area, logs a technical event, and **disables
+  purchases** while risky. It
   never fully locks the app, so testing on a real device is not broken.
 - **Purchases:** only trusted from the store itself (Play/Bazaar callbacks +
-  acknowledgement). The app never trusts a local flag alone.
+  acknowledgement). The app never trusts a local flag alone. Fake (free)
+  purchases exist **only in debug builds** (`testMode = BuildConfig.DEBUG`);
+  owned products are re-read from the store at every launch.
 - **Text copy: always disabled** (no selectable text, no TextFields in the
   app). **Screenshots: blocked by default** (`FLAG_SECURE`); the parent can
   allow them with the "Allow screenshots" switch in Parent Settings (behind
@@ -202,6 +215,9 @@ one real purchase. No real key, no real payment, no release in Phase 1.
   in-app Share button, never a system screenshot.
 
 **NOT done / honest limits:**
+- This repository is public: anyone can build the app from source with the
+  purchase checks removed. If paid content matters, keep the paid lesson
+  content out of the public repo (or make the repo private).
 - "100% unmoddable" does not exist on Android. These layers make modding
   meaningfully harder; they do not claim the impossible.
 - Full server-side purchase verification (Play RTDN / Bazaar verify API) needs
@@ -238,6 +254,13 @@ one real purchase. No real key, no real payment, no release in Phase 1.
   verified) — Phase 2 after verification against the Mafatih text.
 - English Quran meanings are simple English renderings of these famous short
   verses, labelled as meanings, not a formal translation.
+
+## Tests
+
+Local JVM unit tests (no device): `./gradlew testDebugUnitTest` — unlock rules,
+PIN / parent-gate lock-out, signature + installer rules, trilingual string
+completeness, Jalali date. CI runs them on every push; Android lint runs as a
+report only.
 
 ## Build
 

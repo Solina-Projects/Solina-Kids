@@ -21,15 +21,22 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.solina.kids.data.AppStrings
 import app.solina.kids.ui.theme.SolinaYellow
 import app.solina.kids.ui.theme.SquircleShape
+
+/** Current-language strings for small shared widgets (accessibility labels). */
+val LocalAppStrings = staticCompositionLocalOf<AppStrings?> { null }
 
 /** Big rounded button for kids: large text, tall hit area, grows a little when touched.
  *  Squircle shape (Solina design language), soft shadow via the button elevation. */
@@ -65,7 +72,11 @@ fun KidButton(
 /** 3-star display, filled = earned. */
 @Composable
 fun StarRow(stars: Int, modifier: Modifier = Modifier) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.Center) {
+    val label = LocalAppStrings.current?.starsEarned?.format(stars) ?: "$stars / 3"
+    Row(
+        modifier = modifier.semantics { contentDescription = label },
+        horizontalArrangement = Arrangement.Center,
+    ) {
         repeat(3) { i ->
             Icon(
                 imageVector = if (i < stars) Icons.Filled.Star else Icons.Filled.StarBorder,
@@ -89,7 +100,7 @@ fun KidTopBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifier, 
         IconButton(onClick = onBack) {
             Icon(
                 imageVector = Icons.Filled.ArrowBack,
-                contentDescription = null,
+                contentDescription = LocalAppStrings.current?.back,
                 modifier = Modifier.size(32.dp),
                 tint = MaterialTheme.colorScheme.primary,
             )

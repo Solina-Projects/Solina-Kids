@@ -39,9 +39,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import kotlinx.coroutines.delay
 import app.solina.kids.data.AppStrings
 import app.solina.kids.data.SecureStore
 import app.solina.kids.ui.components.KidButton
+import app.solina.kids.ui.components.LocalAppStrings
 import app.solina.kids.ui.components.KidTopBar
 
 /** True when this device can do biometric unlock (fingerprint / face). */
@@ -69,6 +71,14 @@ fun AppLockScreen(
     var pinMode by remember { mutableStateOf(!hasBiometrics) }
     var pinError by remember { mutableStateOf(false) }
     var biometricFailed by remember { mutableStateOf(false) }
+    // Lock-out after repeated wrong PINs (see SecureStore.pinLockoutMillis).
+    var lockSeconds by remember { mutableStateOf(secureStore.pinLockRemainingSeconds()) }
+    LaunchedEffect(lockSeconds > 0) {
+        while (lockSeconds > 0) {
+            delay(1000)
+            lockSeconds = secureStore.pinLockRemainingSeconds()
+        }
+    }
 
     fun promptBiometrics() {
         val act = activity ?: return
@@ -127,13 +137,26 @@ fun AppLockScreen(
         )
         Spacer(Modifier.height(24.dp))
         if (pinMode) {
-            if (pinError) {
+            if (lockSeconds > 0) {
+                Text(
+                    strings.tryAgainIn.format(lockSeconds),
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(8.dp))
+            } else if (pinError) {
                 Text(strings.pinIncorrect, color = MaterialTheme.colorScheme.error)
                 Spacer(Modifier.height(8.dp))
             }
             PinPad(
+                enabled = lockSeconds == 0,
                 onPinEntered = { pin ->
-                    if (secureStore.verifyPin(pin)) onUnlocked() else pinError = true
+                    if (secureStore.verifyPin(pin)) {
+                        onUnlocked()
+                    } else {
+                        pinError = true
+                        lockSeconds = secureStore.pinLockRemainingSeconds()
+                    }
                 },
             )
             if (hasBiometrics) {
@@ -214,11 +237,11 @@ fun PinSetupScreen(
 
 /** Big kid-friendly 4-digit PIN pad: dots on top, 1–9 / 0 / delete below. */
 @Composable
-fun PinPad(onPinEntered: (String) -> Unit) {
+fun PinPad(enabled: Boolean = true, onPinEntered: (String) -> Unit) {
     var pin by remember { mutableStateOf("") }
 
     fun press(digit: String) {
-        if (pin.length >= 4) return
+        if (!enabled || pin.length >= 4) return
         val next = pin + digit
         pin = next
         if (next.length == 4) {
@@ -248,6 +271,7 @@ fun PinPad(onPinEntered: (String) -> Unit) {
                         onClick = { press(digit) },
                         modifier = Modifier.size(76.dp),
                         shape = CircleShape,
+                        enabled = enabled,
                     ) {
                         Text(digit, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                     }
@@ -264,6 +288,7 @@ fun PinPad(onPinEntered: (String) -> Unit) {
                 onClick = { press("0") },
                 modifier = Modifier.size(76.dp),
                 shape = CircleShape,
+                enabled = enabled,
             ) {
                 Text("0", fontSize = 28.sp, fontWeight = FontWeight.Bold)
             }
@@ -271,7 +296,7 @@ fun PinPad(onPinEntered: (String) -> Unit) {
                 onClick = { if (pin.isNotEmpty()) pin = pin.dropLast(1) },
                 modifier = Modifier.size(76.dp),
             ) {
-                Icon(Icons.Filled.Backspace, contentDescription = null, modifier = Modifier.size(32.dp))
+                Icon(Icons.Filled.Backspace, contentDescription = LocalAppStrings.current?.deleteDigit, modifier = Modifier.size(32.dp))
             }
         }
     }
