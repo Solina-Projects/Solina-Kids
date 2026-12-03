@@ -16,3 +16,7 @@
 -dontwarn com.google.errorprone.annotations.**
 -dontwarn javax.annotation.**
 -dontwarn org.checkerframework.**
+# Tink's optional key-download helper references these libraries, which are
+# not part of the app (and never used offline).
+-dontwarn com.google.api.client.**
+-dontwarn org.joda.time.**
