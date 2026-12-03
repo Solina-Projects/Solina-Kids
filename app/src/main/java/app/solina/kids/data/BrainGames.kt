@@ -42,7 +42,7 @@ fun memoryPairsForStage(stage: Int): Int = when (stage) {
     else -> 6
 }
 
-val MEMORY_SYMBOLS = listOf("🍎", "🐶", "⭐", "🚗", "🌸", "🐱", "🍇", "🐘", "🎈", "🦁", "🍓", "🐢")
+val MEMORY_SYMBOLS = listOf("🍎", "🐶", "⭐", "🚗", "🌸", "🐱", "🍇", "🐘", "🎈", "🦁", "🍓", "🐢", "🐸", "🍌", "🚀", "⚽", "🦋", "🍕")
 
 // --- Pattern completion ---
 
@@ -110,7 +110,7 @@ fun attentionRoundFor(stage: Int, random: kotlin.random.Random = kotlin.random.R
         2, 3 -> 9
         else -> 12
     }
-    val pairs = listOf("🐶" to "🐱", "🍎" to "🍏", "⭐" to "🌙", "🔴" to "🔵", "🌸" to "🌼", "🚗" to "🚙")
+    val pairs = listOf("🐶" to "🐱", "🍎" to "🍏", "⭐" to "🌙", "🔴" to "🔵", "🌸" to "🌼", "🚗" to "🚙", "🐸" to "🐢", "🍌" to "🌽", "🦋" to "🐝", "⚽" to "🏀")
     val (main, odd) = pairs.random(random)
     val oddIndex = random.nextInt(size)
     val items = List(size) { if (it == oddIndex) odd else main }
@@ -146,6 +146,10 @@ fun logicQuestionFor(stage: Int, round: Int, random: kotlin.random.Random = kotl
                 Triple(listOf("🐶", "🐱", "🦁", "🌸"), "🌸", "🐶"),
                 Triple(listOf("🚗", "🚙", "🚌", "🍎"), "🍎", "🚗"),
                 Triple(listOf("⭐", "🌙", "☀️", "🐘"), "🐘", "⭐"),
+                Triple(listOf("🐸", "🐢", "🦋", "🍕"), "🍕", "🐸"),
+                Triple(listOf("⚽", "🏀", "🎈", "🍌"), "🍌", "⚽"),
+                Triple(listOf("🚀", "🚗", "🚌", "🌸"), "🌸", "🚀"),
+                Triple(listOf("🍕", "🍌", "🍎", "🐱"), "🐱", "🍕"),
             )
             val (items, odd, _) = groups.random(random)
             val shown = items.shuffled(random)
