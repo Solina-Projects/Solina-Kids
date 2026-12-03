@@ -322,6 +322,7 @@ Gradle dist or rely on CI), the CI run is the source of truth.
 ## More content (stories, values, brain games, word problems)
 
 - `data/StoriesMore.kt`: 6 extra original stories (2 per band) in FA/AR/EN.
+- `data/StoriesMore2.kt`: 6 more original stories (2 per band).
 - `data/ReligiousMore.kt`: 2 more prophet stories and 10 more values questions. Retold in our own words; **no Quran/hadith/dua Arabic text** is hand-written here — that must be copied from a verified source.
 - `data/BrainGames.kt`: more memory symbols, odd-one-out pairs and category groups.
 - `data/WordProblems.kt`: story problems for grades 2–5 (add/subtract, groups, sharing, time, area, perimeter, discount, average, speed), mixed ~30% into math rounds.
