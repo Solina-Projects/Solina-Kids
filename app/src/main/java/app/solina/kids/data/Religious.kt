@@ -236,7 +236,7 @@ fun prophetStoryText(s: ProphetStory, language: AppLanguage): String = when (lan
     AppLanguage.EN -> s.textEn
 }
 
-val prophetStories: List<ProphetStory> = listOf(
+private val coreProphetStories: List<ProphetStory> = listOf(
     ProphetStory(
         id = "muhammad-honest",
         emoji = "🌙",
@@ -293,7 +293,7 @@ fun ethicsQuestionOptions(q: EthicsQuestion, language: AppLanguage): List<String
     AppLanguage.EN -> q.optionsEn
 }
 
-val ethicsQuestions: List<EthicsQuestion> = listOf(
+private val coreEthicsQuestions: List<EthicsQuestion> = listOf(
     EthicsQuestion(
         qFa = "اگر لیوانی را شکستی، بهترین کار چیست؟", qAr = "إذا كسرت كوباً، ما أفضل شيء تفعله؟", qEn = "If you break a glass, what is the best thing to do?",
         optionsFa = listOf("راستش را بگویم", "پنهانش کنم", "بگویم دیگری شکسته"), optionsAr = listOf("أقول الحقيقة", "أخفيه", "أقول إن شخصاً آخر كسره"), optionsEn = listOf("Tell the truth", "Hide it", "Say someone else broke it"),
@@ -320,3 +320,7 @@ val ethicsQuestions: List<EthicsQuestion> = listOf(
         answer = 0,
     ),
 )
+
+/** All prophet stories / ethics questions: the core set plus ReligiousMore.kt. */
+val prophetStories: List<ProphetStory> = coreProphetStories + extraProphetStories
+val ethicsQuestions: List<EthicsQuestion> = coreEthicsQuestions + extraEthicsQuestions

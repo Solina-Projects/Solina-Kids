@@ -72,7 +72,7 @@ fun storyQuestionOptions(q: StoryQuestion, language: AppLanguage): List<String> 
     AppLanguage.EN -> q.optionsEn
 }
 
-val stories: List<Story> = listOf(
+private val coreStories: List<Story> = listOf(
     // ---------- EARLY: preschool – grade 2 ----------
     Story(
         id = "bird",
@@ -278,3 +278,6 @@ val stories: List<Story> = listOf(
         ),
     ),
 )
+
+/** All stories: the core set plus the extra library in StoriesMore.kt. */
+val stories: List<Story> = coreStories + extraStories

@@ -39,6 +39,7 @@ private fun q(text: String, answer: Int, random: Random) =
  * 4 = multiplication up to 9x9 + simple division
  * 5 = bigger x / ÷ + fractions (half / quarter)
  * 6 = fractions + simple word problems
+ * grades 2-5 also mix in ~30% word problems (WordProblems.kt)
  *
  * [hard] = true for paid lessons 4-6 of a grade: same skills, bigger numbers.
  */
@@ -51,6 +52,17 @@ fun generateMathQuestions(
     val s = stringsFor(language)
     val list = mutableListOf<MathQuestion>()
     repeat(10) {
+        // Grades 2-5: about 3 in 10 questions are story problems (grade 6 has its own below).
+        val kinds = wordProblemKinds(grade)
+        val story = if (kinds > 0 && random.nextInt(10) < 3) {
+            wordProblemQuestion(grade, random.nextInt(kinds), language, hard, random)
+        } else {
+            null
+        }
+        if (story != null) {
+            list.add(story)
+            return@repeat
+        }
         when (grade) {
             0 -> {
                 if (random.nextBoolean()) {
