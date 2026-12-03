@@ -1,0 +1,26 @@
+name: Generate Quran data
+
+# Manual run. Fetches the remaining Juz 30 surahs from api.alquran.cloud with
+# tools/gen_quran.py and pushes them to the branch "bot/quran-juz30" so a human
+# can review the diff before merging. The Arabic is machine-copied, never typed.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate
+        run: python3 tools/gen_quran.py
+      - name: Push to bot/quran-juz30
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout -b bot/quran-juz30
+          git add app/src/main/java/app/solina/kids/data/QuranGenerated.kt
+          git commit -m "Generate Juz 30 surahs from api.alquran.cloud"
+          git push -f origin bot/quran-juz30

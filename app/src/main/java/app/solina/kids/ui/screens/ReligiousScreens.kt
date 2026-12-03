@@ -158,7 +158,12 @@ fun QuranListScreen(
     onSurah: (QuranSurah) -> Unit,
     onBack: () -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+    ) {
         KidTopBar("📖 ${s.quran}", onBack)
         Text(s.source, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(12.dp))

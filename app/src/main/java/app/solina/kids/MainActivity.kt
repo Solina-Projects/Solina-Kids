@@ -68,6 +68,7 @@ import app.solina.kids.ui.screens.NahjListScreen
 import app.solina.kids.ui.screens.ParentGateScreen
 import app.solina.kids.ui.screens.ParentHomeScreen
 import app.solina.kids.ui.screens.ParentLogScreen
+import app.solina.kids.ui.screens.ParentReportScreen
 import app.solina.kids.ui.screens.ParentSettingsScreen
 import app.solina.kids.ui.screens.PinSetupScreen
 import app.solina.kids.ui.screens.ProphetsScreen
@@ -236,6 +237,9 @@ class MainActivity : FragmentActivity() {
                                         onCustomise = { nav.navigate("customise") },
                                         onParent = { nav.navigate("parentGate") },
                                         onChangeLanguage = { showPicker = true },
+                                        onReview = { weak ->
+                                            nav.navigate("${weak.subject.key}/${weak.grade}/${weak.lesson}")
+                                        },
                                     )
                                 }
                                 composable(
@@ -619,6 +623,14 @@ class MainActivity : FragmentActivity() {
                                         risks = risks,
                                         onSettings = { nav.navigate("parentSettings") },
                                         onLog = { nav.navigate("parentLog") },
+                                        onReport = { nav.navigate("parentReport") },
+                                        onBack = { nav.popBackStack() },
+                                    )
+                                }
+                                composable("parentReport") {
+                                    ParentReportScreen(
+                                        s = s,
+                                        logStore = logStore,
                                         onBack = { nav.popBackStack() },
                                     )
                                 }

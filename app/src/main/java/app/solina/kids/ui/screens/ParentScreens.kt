@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.solina.kids.data.ActivityLogStore
+import app.solina.kids.data.buildReport
 import app.solina.kids.data.AppLanguage
 import app.solina.kids.data.AppStrings
 import app.solina.kids.data.DeviceRisk
@@ -157,6 +158,7 @@ fun ParentHomeScreen(
     risks: List<DeviceRisk>,
     onSettings: () -> Unit,
     onLog: () -> Unit,
+    onReport: () -> Unit,
     onBack: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
@@ -203,6 +205,17 @@ fun ParentHomeScreen(
             Row(modifier = Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Settings, contentDescription = null, modifier = Modifier.padding(end = 12.dp))
                 Text(s.parentSettings, style = MaterialTheme.typography.titleLarge)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Card(
+            onClick = onReport,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+        ) {
+            Row(modifier = Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("📊  ", style = MaterialTheme.typography.titleLarge)
+                Text(s.weeklyReport, style = MaterialTheme.typography.titleLarge)
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -419,6 +432,42 @@ fun ParentLogScreen(
             TextButton(onClick = { scope.launch { logStore.clear() } }) {
                 Text(s.clearLog)
             }
+        }
+    }
+}
+
+// ---------- Weekly report (from the on-device log; nothing leaves the phone) ----------
+
+@Composable
+fun ParentReportScreen(
+    s: AppStrings,
+    logStore: ActivityLogStore,
+    onBack: () -> Unit,
+) {
+    val events by logStore.eventsFlow.collectAsState(initial = emptyList())
+    val report = remember(events) { buildReport(events, System.currentTimeMillis()) }
+
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        KidTopBar(s.weeklyReport, onBack)
+        Spacer(Modifier.height(12.dp))
+        if (report.activities == 0) {
+            Text(s.noActivityWeek, style = MaterialTheme.typography.bodyLarge)
+            return@Column
+        }
+        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
+            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("📅 ${s.activeDaysLabel}: ${report.activeDays}", style = MaterialTheme.typography.titleMedium)
+                Text("✅ ${s.activitiesLabel}: ${report.activities}", style = MaterialTheme.typography.titleMedium)
+                report.averageStars?.let {
+                    Text("⭐ ${s.averageStarsLabel}: ${"%.1f".format(it)}", style = MaterialTheme.typography.titleMedium)
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(s.byCategory, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(6.dp))
+        report.perSection.forEach { (section, count) ->
+            Text("• ${sectionName(section, s)}: $count", style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
