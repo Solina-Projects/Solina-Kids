@@ -331,3 +331,7 @@ Gradle dist or rely on CI), the CI run is the source of truth.
 ## Placement ("Find my level")
 
 `data/Placement.kt` + `ui/screens/PlacementScreen.kt`: a short adaptive maths check from Home. One grade up per correct answer, one retry per grade, stops after two misses in a row. It only **suggests** a starting grade (saved, shown on Home) and sends the child to the normal grade list — it never unlocks anything, so purchases and progress rules stay intact.
+
+## Worksheets (کاربرگ)
+
+`data/Worksheets.kt` + `ui/screens/WorksheetScreen.kt`: original matching worksheets generated from the app's own data (picture ↔ word, problem ↔ answer) for every grade, with unlimited new sheets. We do **not** copy worksheets from other websites: they are almost always copyrighted and cannot be shipped in a paid app. Coloring, brain games and stories remain separate sections.

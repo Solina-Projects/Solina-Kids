@@ -73,6 +73,7 @@ fun HomeScreen(
     onChangeLanguage: () -> Unit,
     onReview: (WeakLesson) -> Unit = {},
     onPlacement: () -> Unit = {},
+    onWorksheets: () -> Unit = {},
 ) {
     val totalStars by store.totalStarsFlow.collectAsState(initial = 0)
     val weakLessons by store.weakLessonsFlow.collectAsState(initial = emptyList())
@@ -172,6 +173,16 @@ fun HomeScreen(
                                 style = MaterialTheme.typography.bodyLarge,
                             )
                         }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                GlassCard(modifier = Modifier.fillMaxWidth(), onClick = onWorksheets) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
+                        Text(
+                            s.worksheets,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
                     }
                 }
                 if (weakLessons.isNotEmpty()) {

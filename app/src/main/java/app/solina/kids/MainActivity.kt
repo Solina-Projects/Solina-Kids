@@ -70,6 +70,7 @@ import app.solina.kids.ui.screens.ParentHomeScreen
 import app.solina.kids.ui.screens.ParentLogScreen
 import app.solina.kids.ui.screens.ParentReportScreen
 import app.solina.kids.ui.screens.PlacementScreen
+import app.solina.kids.ui.screens.WorksheetScreen
 import app.solina.kids.ui.screens.ParentSettingsScreen
 import app.solina.kids.ui.screens.PinSetupScreen
 import app.solina.kids.ui.screens.ProphetsScreen
@@ -239,6 +240,7 @@ class MainActivity : FragmentActivity() {
                                         onParent = { nav.navigate("parentGate") },
                                         onChangeLanguage = { showPicker = true },
                                         onPlacement = { nav.navigate("placement") },
+                                        onWorksheets = { nav.navigate("worksheets") },
                                         onReview = { weak ->
                                             nav.navigate("${weak.subject.key}/${weak.grade}/${weak.lesson}")
                                         },
@@ -626,6 +628,13 @@ class MainActivity : FragmentActivity() {
                                         onSettings = { nav.navigate("parentSettings") },
                                         onLog = { nav.navigate("parentLog") },
                                         onReport = { nav.navigate("parentReport") },
+                                        onBack = { nav.popBackStack() },
+                                    )
+                                }
+                                composable("worksheets") {
+                                    WorksheetScreen(
+                                        s = s,
+                                        language = language,
                                         onBack = { nav.popBackStack() },
                                     )
                                 }
