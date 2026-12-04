@@ -69,7 +69,7 @@ fun PlacementScreen(
             state.finished -> {
                 Text("${s.yourLevelIs} ${gradeName(language, state.grade)}", style = MaterialTheme.typography.headlineSmall)
                 Spacer(Modifier.height(8.dp))
-                KidButton(s.startHere, onClick = onGrades)
+                KidButton(s.goToGrades, onClick = onGrades)
             }
             else -> {
                 Text(question.text, style = MaterialTheme.typography.headlineSmall)
