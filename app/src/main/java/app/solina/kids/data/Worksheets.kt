@@ -23,8 +23,8 @@ fun wordMatchSheet(language: AppLanguage, grade: Int, random: Random = Random.De
 }
 
 /**
- * Short problem <-> answer for [grade]. Only short problems (not story problems)
- * are used, and every answer on the sheet is different.
+ * Short problem <-> answer for [grade]. Only short problems (not story problems,
+ * which are longer than 40 characters) are used, and every answer on the sheet is different.
  */
 fun mathMatchSheet(language: AppLanguage, grade: Int, random: Random = Random.Default): List<MatchPair> {
     val pairs = linkedMapOf<String, MatchPair>() // keyed by answer so answers stay unique
@@ -33,8 +33,10 @@ fun mathMatchSheet(language: AppLanguage, grade: Int, random: Random = Random.De
         attempts++
         generateMathQuestions(grade, language, random).forEach { q ->
             val answer = q.answer.toString()
-            if (pairs.size < MATCH_PAIRS && q.text.length <= 24 && !q.text.contains('\n') && answer !in pairs) {
-                pairs[answer] = MatchPair(q.text, answer)
+            // Preschool questions put the prompt and the picture on two lines: join them.
+            val text = q.text.replace('\n', ' ')
+            if (pairs.size < MATCH_PAIRS && text.length <= 40 && answer !in pairs) {
+                pairs[answer] = MatchPair(text, answer)
             }
         }
     }
