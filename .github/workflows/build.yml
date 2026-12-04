@@ -42,14 +42,14 @@ jobs:
         run: ./gradlew assembleRelease
 
       - name: Upload debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: SolinaKids-debug
           path: app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload lint report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: SolinaKids-lint
           path: app/build/reports/lint-results-debug.html
