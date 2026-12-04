@@ -72,9 +72,11 @@ fun HomeScreen(
     onParent: () -> Unit,
     onChangeLanguage: () -> Unit,
     onReview: (WeakLesson) -> Unit = {},
+    onPlacement: () -> Unit = {},
 ) {
     val totalStars by store.totalStarsFlow.collectAsState(initial = 0)
     val weakLessons by store.weakLessonsFlow.collectAsState(initial = emptyList())
+    val placement by store.placementFlow.collectAsState(initial = null)
 
     Box(
         modifier = Modifier
@@ -152,6 +154,22 @@ fun HomeScreen(
                             Text(
                                 "⭐ $totalStars",
                                 style = MaterialTheme.typography.titleMedium,
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                GlassCard(modifier = Modifier.fillMaxWidth(), onClick = onPlacement) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
+                        Text(
+                            s.findMyLevel,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        placement?.let {
+                            Text(
+                                "${s.yourLevelIs} ${gradeName(language, it)}",
+                                style = MaterialTheme.typography.bodyLarge,
                             )
                         }
                     }

@@ -177,6 +177,15 @@ class ProgressStore(private val context: Context) {
             .sumOf { (_, value) -> (value as? Int) ?: 0 }
     }
 
+    private val placementKey = intPreferencesKey("placement_math_grade")
+
+    /** Suggested starting grade from the placement test; null = never taken. */
+    val placementFlow: Flow<Int?> = context.dataStore.data.map { it[placementKey] }
+
+    suspend fun savePlacement(grade: Int) {
+        context.dataStore.edit { it[placementKey] = grade }
+    }
+
     /** Lessons worth repeating (1-2 stars), for the Home "review" card. */
     val weakLessonsFlow: Flow<List<WeakLesson>> = context.dataStore.data.map { prefs ->
         pickReviewLessons(
