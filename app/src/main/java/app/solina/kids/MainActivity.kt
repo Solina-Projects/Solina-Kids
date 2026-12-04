@@ -69,6 +69,7 @@ import app.solina.kids.ui.screens.ParentGateScreen
 import app.solina.kids.ui.screens.ParentHomeScreen
 import app.solina.kids.ui.screens.ParentLogScreen
 import app.solina.kids.ui.screens.ParentReportScreen
+import app.solina.kids.ui.screens.PlacementScreen
 import app.solina.kids.ui.screens.ParentSettingsScreen
 import app.solina.kids.ui.screens.PinSetupScreen
 import app.solina.kids.ui.screens.ProphetsScreen
@@ -237,6 +238,7 @@ class MainActivity : FragmentActivity() {
                                         onCustomise = { nav.navigate("customise") },
                                         onParent = { nav.navigate("parentGate") },
                                         onChangeLanguage = { showPicker = true },
+                                        onPlacement = { nav.navigate("placement") },
                                         onReview = { weak ->
                                             nav.navigate("${weak.subject.key}/${weak.grade}/${weak.lesson}")
                                         },
@@ -624,6 +626,18 @@ class MainActivity : FragmentActivity() {
                                         onSettings = { nav.navigate("parentSettings") },
                                         onLog = { nav.navigate("parentLog") },
                                         onReport = { nav.navigate("parentReport") },
+                                        onBack = { nav.popBackStack() },
+                                    )
+                                }
+                                composable("placement") {
+                                    PlacementScreen(
+                                        s = s,
+                                        language = language,
+                                        store = store,
+                                        onGrades = {
+                                            nav.popBackStack()
+                                            nav.navigate("grades/math")
+                                        },
                                         onBack = { nav.popBackStack() },
                                     )
                                 }
